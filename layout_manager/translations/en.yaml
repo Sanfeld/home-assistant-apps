@@ -1,0 +1,18 @@
+configuration:
+  schedule_time:
+    name: Daily snapshot time
+    description: Local time (HH:MM) for the daily layout snapshot. Skipped if nothing changed since the last one.
+  snapshot_on_change:
+    name: Snapshot after changes
+    description: Take a snapshot a few minutes after you edit a dashboard or the dashboard list.
+  change_delay_minutes:
+    name: Change delay (minutes)
+    description: How long to wait after the last edit before taking the change snapshot.
+  retention:
+    name: Automatic snapshots to keep
+    description: Daily, change, startup and before-edit snapshots beyond this count are deleted, oldest first. Manual, pinned, imported and before-restore/apply snapshots are never deleted automatically.
+  sidebar_module:
+    name: Sidebar groups module
+    description: Install the sidebar module into /config/www/layout_manager and register it as a dashboard resource.
+  log_level:
+    name: Log level

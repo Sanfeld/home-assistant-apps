@@ -26,6 +26,16 @@ connections. It comes with a ready-made [dashboard](./dashboards/wifi_monitor.ya
 
 ![Wi-Fi dashboard](./images/dashboard.jpg)
 
+### [Layout Manager](./layout_manager)
+
+![Supports aarch64 Architecture][aarch64-shield]
+![Supports amd64 Architecture][amd64-shield]
+
+Backs up, tidies, groups and restores your dashboards, sidebar and custom-card resources. Daily and
+after-change snapshots with diff and selective restore, clean-up suggestions you preview before applying,
+and collapsible sidebar groups per user or device, with a **Suggest** button that sorts them by what each
+item is and how often you open it. Opens from the sidebar; no other plugins needed.
+
 ## Also by me
 
 ### [moOde Audio for Home Assistant](https://github.com/Sanfeld/ha-moode)
