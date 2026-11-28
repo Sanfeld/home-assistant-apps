@@ -77,8 +77,11 @@ class App:
     async def _snapshot(self, reason: str, label: str = "", pinned: bool = False, dedupe: bool = True) -> dict | None:
         try:
             meta, new = await self.store.take(self.ha, reason, label, pinned, dedupe)
+        except asyncio.TimeoutError:
+            log.error("Snapshot (%s) failed: Home Assistant did not answer in time (is the app connected? see the warnings above)", reason)
+            return None
         except Exception as err:  # noqa: BLE001
-            log.error("Snapshot (%s) failed: %s", reason, err)
+            log.error("Snapshot (%s) failed: %s: %s", reason, type(err).__name__, err)
             return None
         if new:
             log.info("Snapshot %s taken (%s)", meta["id"], reason)
@@ -131,7 +134,9 @@ class App:
         body = await _body(req)
         meta = await self._snapshot("manual", str(body.get("label") or "")[:80], bool(body.get("pinned", True)), dedupe=False)
         if not meta:
-            raise web.HTTPInternalServerError(text="Snapshot failed, see the app log")
+            msg = ("Snapshot failed: not connected to Home Assistant, see the app log" if not self.ha.connected.is_set()
+                   else "Snapshot failed, see the app log")
+            raise web.HTTPInternalServerError(text=msg)
         return web.json_response(meta)
 
     async def get_snapshot(self, req):
