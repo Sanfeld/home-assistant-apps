@@ -7,7 +7,7 @@
  */
 (() => {
   if (window.__layoutManagerSidebar) return;
-  const VERSION = "1.1.0";
+  const VERSION = "1.1.1";
   const BASE = new URL(".", import.meta.url).pathname;
   const CFG_URL = BASE + "sidebar.json";
   const LS_COLLAPSED = "layout-manager:collapsed";

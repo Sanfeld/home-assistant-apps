@@ -59,7 +59,8 @@ class HAClient:
                         await ws.send_json({"type": "auth", "access_token": self.token})
                         res = await ws.receive_json()
                         if res.get("type") != "auth_ok":
-                            raise RuntimeError(f"Authentication failed: {res.get('message', res)}")
+                            hint = "" if self.token else " (no SUPERVISOR_TOKEN found; is homeassistant_api enabled?)"
+                            raise RuntimeError(f"Authentication failed: {res.get('message', res)}{hint}")
                         self.ha_version = res.get("ha_version")
                     self._ws = ws
                     self._id = 0

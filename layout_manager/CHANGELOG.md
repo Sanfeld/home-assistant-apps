@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+- Fix: couldn't connect to Home Assistant ("Authentication failed: Invalid access") because the
+  Supervisor token and time zone weren't passed to the app. They are now read from s6's container
+  environment, like the Wi-Fi Signal Monitor does.
+- Clearer error when a snapshot fails because Home Assistant isn't reachable.
+
 ## 1.1.0
 - **Suggest** on the Sidebar tab: groups and orders the sidebar by what each item is, and, once enough has been
   counted, by how often each item is opened on each device (rarely used items move to a collapsed group).

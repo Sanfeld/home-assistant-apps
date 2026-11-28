@@ -7,7 +7,36 @@ import os
 from pathlib import Path
 from typing import Any
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
+
+
+def load_container_env() -> None:
+    """s6-overlay keeps the container's environment (SUPERVISOR_TOKEN, TZ, ...) in files and doesn't
+    always pass it to the main process. Copy anything missing into os.environ and apply the time zone."""
+    for base in ("/run/s6/container_environment", "/var/run/s6/container_environment"):
+        try:
+            names = os.listdir(base)
+        except OSError:
+            continue
+        for name in names:
+            if name in os.environ:
+                continue
+            try:
+                with open(os.path.join(base, name), encoding="utf-8") as f:
+                    os.environ[name] = f.read().strip()
+            except OSError:
+                continue
+        break
+    if not os.environ.get("SUPERVISOR_TOKEN") and os.environ.get("HASSIO_TOKEN"):
+        os.environ["SUPERVISOR_TOKEN"] = os.environ["HASSIO_TOKEN"]
+    try:
+        import time
+        time.tzset()
+    except AttributeError:
+        pass
+
+
+load_container_env()
 
 
 def _config_dir() -> Path:
