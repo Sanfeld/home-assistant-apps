@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Fixed: if the MQTT broker wasn't ready when the app started (for example right after a Home Assistant reboot), the app stayed on basic REST sensors until it was restarted. It now keeps looking for the broker every minute and switches to MQTT as soon as it's there.
+- Fixed: the *Last poll* sensor didn't update while the app was on REST sensors.
+
 ## 1.1.2
 
 - Short UniFi console hiccups no longer raise a warning: the console is only reported unreachable after `console_offline_after_minutes` (default 5) of continuous failures.
