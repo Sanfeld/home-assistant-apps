@@ -1,0 +1,24 @@
+configuration:
+  speedtest_interval_minutes:
+    name: Speed test interval (minutes)
+    description: How often to run a full speed test. 0 disables scheduled tests (you can still run one from the button in Home Assistant).
+  speedtest_server_id:
+    name: Speedtest server ID
+    description: Optional Ookla server ID to always test against. Leave empty to let Speedtest pick the closest server.
+  ping_targets:
+    name: Ping targets
+    description: Internet hosts pinged every round. The line counts as down only when all of them fail.
+  ping_interval_seconds:
+    name: Ping interval (seconds)
+    description: Time between latency and packet-loss checks.
+  gateway_ip:
+    name: Router IP
+    description: Optional LAN IP of your router. When set, outages are classified as ISP or local network problems.
+  outage_after_failed_rounds:
+    name: Failed rounds before outage
+    description: Consecutive failed ping rounds needed before an outage is logged. Prevents single dropped rounds from counting.
+  public_ip_check_minutes:
+    name: Public IP check interval (minutes)
+    description: How often to look up your public IP address and log any change. 0 disables the check.
+  log_level:
+    name: Log level
