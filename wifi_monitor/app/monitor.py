@@ -47,7 +47,7 @@ def _supervisor_token() -> str:
 
 SUPERVISOR_TOKEN = _supervisor_token()
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 DISCOVERY_PREFIX = "homeassistant"
 BASE_TOPIC = "wifi_monitor"
 AVAIL_TOPIC = f"{BASE_TOPIC}/status"
@@ -209,7 +209,7 @@ class HomeAssistant:
             log.warning("Supervisor call %s %s failed: %s", method, path, err)
             return None
 
-    def mqtt_service(self, opts: dict):
+    def mqtt_service(self, opts: dict, attempts: int = 6, quiet: bool = False):
         """MQTT settings: manual options first, else the Supervisor's MQTT service (with retries)."""
         if opts.get("mqtt_host"):
             log.info("Using MQTT broker from app options: %s", opts["mqtt_host"])
@@ -218,15 +218,17 @@ class HomeAssistant:
         if not self.enabled:
             log.warning("SUPERVISOR_TOKEN is not set – can't ask the Supervisor for MQTT settings")
             return None
-        for attempt in range(1, 7):
+        for attempt in range(1, attempts + 1):
             res = self._call("GET", "/services/mqtt")
             data = (res or {}).get("data")
             if data and data.get("host"):
                 log.info("Found MQTT broker %s:%s via the Supervisor", data["host"], data.get("port"))
                 return data
-            log.info("MQTT service not available yet (attempt %d/6, reply: %s)", attempt,
-                     json.dumps(res)[:200] if res is not None else "none")
-            time.sleep(5)
+            if not quiet:
+                log.info("MQTT service not available yet (attempt %d/%d, reply: %s)", attempt, attempts,
+                         json.dumps(res)[:200] if res is not None else "none")
+            if attempt < attempts:
+                time.sleep(5)
         return None
 
     def fire_event(self, event_type: str, data: dict):
@@ -319,6 +321,15 @@ class Monitor:
         if mqtt:
             mqtt.on_connect_hooks.append(self.publish_discovery)
         os.makedirs(SHARE_DIR, exist_ok=True)
+
+    def attach_mqtt(self, mqtt: Mqtt):
+        """Switch from the REST fallback to MQTT once a broker turns up after startup."""
+        mqtt.on_connect_hooks.append(self.publish_discovery)
+        self.mqtt = mqtt
+        self.announced.clear()
+        self.select_options = None
+        if mqtt.connected.is_set():
+            self.publish_discovery()
 
     # thresholds (HA number entities can override the app options)
     @property
@@ -630,6 +641,8 @@ class Monitor:
                 "state_class": "measurement", "client": s["worst_client"] if key == "worst_signal" else None})
         self.ha.set_state("binary_sensor.wifi_monitor_problem", s["problem"].lower(), {
             "friendly_name": "Wi-Fi connection problem", "device_class": "problem"})
+        self.ha.set_state("sensor.wifi_monitor_last_poll", s["last_poll"], {
+            "friendly_name": "Wi-Fi Signal Monitor Last poll", "device_class": "timestamp"})
 
     def client_entity(self, mac: str, name: str):
         return f"{DISCOVERY_PREFIX}/sensor/wifi_monitor/{mac_id(mac)}/config"
@@ -881,8 +894,23 @@ def main() -> int:
     log.info("Wi-Fi Signal Monitor %s started – polling %s every %ss (warn < %s dBm, critical < %s dBm)",
              APP_VERSION, monitor.unifi.base, opts["poll_interval_seconds"], monitor.warn_dbm, monitor.critical_dbm)
     interval = opts["poll_interval_seconds"]
+    next_mqtt_try = time.monotonic() + 60
     while not STOP.is_set():
         started = time.monotonic()
+        if mqtt is None and not opts.get("mqtt_host") and ha.enabled and started >= next_mqtt_try:
+            # The broker (e.g. Mosquitto) may start after this app when HA reboots: keep looking for it
+            # instead of staying on the REST fallback until the app is restarted.
+            next_mqtt_try = started + 60
+            late_cfg = ha.mqtt_service(opts, attempts=1, quiet=True)
+            if late_cfg:
+                try:
+                    mqtt = Mqtt(late_cfg, lambda k, p: monitor_ref["m"].handle_command(k, p))
+                    mqtt.connected.wait(10)
+                    monitor.attach_mqtt(mqtt)
+                    log.info("MQTT broker is available now – switched from REST sensors to MQTT")
+                except Exception as err:  # noqa: BLE001
+                    log.error("MQTT setup failed (%r) – staying on REST sensors for now", err)
+                    mqtt = None
         try:
             monitor.poll()
         except Exception:  # noqa: BLE001 – never let one bad poll kill the app
