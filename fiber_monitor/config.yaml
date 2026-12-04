@@ -1,0 +1,38 @@
+name: Fiber Line Monitor
+version: "1.2.0"
+slug: fiber_monitor
+description: Speed tests, latency and packet-loss tracking, public IP change tracking, and an outage log for your internet line
+url: https://github.com/Sanfeld/home-assistant-apps/tree/main/fiber_monitor
+arch:
+  - aarch64
+  - amd64
+init: false
+homeassistant_api: true
+services:
+  - mqtt:want
+map:
+  - type: share
+    read_only: false
+options:
+  speedtest_interval_minutes: 120
+  speedtest_server_id: ""
+  ping_targets:
+    - 1.1.1.1
+    - 8.8.8.8
+    - 9.9.9.9
+  ping_interval_seconds: 30
+  gateway_ip: ""
+  outage_after_failed_rounds: 2
+  public_ip_check_minutes: 5
+  log_level: info
+schema:
+  speedtest_interval_minutes: int(0,1440)
+  speedtest_server_id: str?
+  ping_targets:
+    - str
+  ping_interval_seconds: int(10,600)
+  gateway_ip: str?
+  outage_after_failed_rounds: int(1,20)
+  public_ip_check_minutes: int(0,1440)
+  log_level: list(debug|info|warning|error)
+image: ghcr.io/sanfeld/fiber-monitor

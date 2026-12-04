@@ -36,6 +36,15 @@ after-change snapshots with diff and selective restore, clean-up suggestions you
 and collapsible sidebar groups per user or device, with a **Suggest** button that sorts them by what each
 item is and how often you open it. Opens from the sidebar; no other plugins needed.
 
+### [Fiber Line Monitor](./fiber_monitor)
+
+![Supports aarch64 Architecture][aarch64-shield]
+![Supports amd64 Architecture][amd64-shield]
+
+Keeps an eye on your internet line: latency, jitter and packet loss every 30 seconds, an outage log that
+tells ISP outages from local ones, scheduled Ookla speed tests, and public IP change tracking. Everything
+shows up as one device in Home Assistant, with CSV logs in `/share/fiber_monitor`.
+
 ## Also by me
 
 ### [moOde Audio for Home Assistant](https://github.com/Sanfeld/ha-moode)
